@@ -1,26 +1,18 @@
 # ansible-digitalocean-vpn
 Ansible role for creating a personal VPN via DigitalOcean.
-Includes a wrapper script for bootstrapping an OpenVPN server.
+Configures a DigitalOcean droplet (or any Ubuntu server) as an
+OpenVPN server and sets up a local client connection.
 
 ### Usage
 ```
-pip install dopy
 ansible-galaxy install -r requirements.yml --force
-./create-vpn
+ansible-playbook examples/digitalocean-vpn.yml
 ```
 
-Creates a DigitalOcean droplet for use as an OpenVPN server.
-Also configures your localhost as a VPN client and activates
-the connection via NetworkManager.
-
-If you already use Ansible to manage systems, then you don't
-need the `create-vpn` wrapper script, which handles creating
-dynamic inventories. Instead, just include the `digitalocean.yml`
-playbook in your `site.yml`, or run it directly:
-
-```
-ansible-playbook digitalocean-vpn.yml
-```
+The example playbook expects an inventory with a host named `vpn`
+that points to an Ubuntu server reachable over SSH. It configures
+that host as an OpenVPN server and, where supported, configures
+a client connection on the localhost.
 
 If you have NetworkManager installed (particularly `nmcli`), then the VPN connection
 will be automatically activated. If you don't have NetworkManager, use the
@@ -63,28 +55,6 @@ sudo apt-get install ansible
 If you run into trouble, see the [official Ansible docs](http://docs.ansible.com/ansible/intro_installation.html#latest-releases-via-pip) for installation help.
 On OS X Mavericks, you may need to [provide an additional flag](https://stackoverflow.com/questions/22390655/ansible-installation-clang-error-unknown-argument-mno-fused-madd)
 to the pip install command.
-
-### DigitalOcean API
-In order to provision DigitalOcean droplets, you'll need to configure
-API access to DigitalOcean. Make sure to use v2 of the API.
-
-Export the following environment variables on the VPN client:
-
-```
-DO_API_TOKEN    # v2_api_token_here
-DO_SSH_KEY_ID   # integer slug for SSH key saved in DigitalOcean
-DO_SSH_KEY_FILE # local path to SSH private key on disk
-```
-
-Once you've exported `DO_API_TOKEN`, you can find the other values via the
-`digital_ocean.py` plugin shipped with this role:
-
-```
-./display-ssh-key-ids
-```
-
-Choose a key from that list and export its id as `DO_SSH_KEY_ID`.
-Also export the full path to the private key as `DO_SSH_KEY_FILE`.
 
 ### Setting up a DigitalOcean account
 If you don't have a DigitalOcean account, you can sign up for one
